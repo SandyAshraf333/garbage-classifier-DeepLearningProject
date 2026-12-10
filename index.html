@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Garbage Classifier</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='88'%3E%E2%99%BB%EF%B8%8F%3C/text%3E%3C/svg%3E">
+</head>
+<body data-max-mb="16">
+<div class="wrap">
+
+  <!-- ================= header ================= -->
+  <header class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <span class="hero-badge">♻️ Deep Learning Project</span>
+    <h1>Garbage Classifier</h1>
+    <p>Drop a photo or take one with your camera. The model looks at it and tells
+       you which of the 12 waste classes it belongs to.</p>
+    <div class="facts">
+      <span class="fact">12 classes</span>
+      <span class="fact">96 × 96 input</span>
+      <span class="fact">MobileNetV2 transfer learning</span>
+    </div>
+  </header>
+
+  <!-- ================= model status ================= -->
+  <div class="status" id="modelStatus">
+    <span class="dot"></span>
+    <strong id="modelStatusText">Loading the model…</strong>
+    <code>model/model.json</code>
+  </div>
+  <div class="banner" id="modelBanner" hidden>
+    <h3>The model could not be loaded</h3>
+    <p>Last error: <code id="modelBannerText"></code></p>
+    <p>Check that the <code>model</code> folder sits next to <code>index.html</code>
+       and contains <code>model.json</code> and the three <code>.bin</code> weight files.</p>
+  </div>
+
+  <!-- ================= the input card ================= -->
+  <section class="input-card">
+
+    <div class="tabs" role="tablist" aria-label="How do you want to give the photo?">
+      <button type="button" class="tab is-active" id="tabUpload" role="tab"
+              aria-selected="true" aria-controls="panelUpload">
+        <span aria-hidden="true">🖼️</span> Upload a photo
+      </button>
+      <button type="button" class="tab" id="tabCamera" role="tab"
+              aria-selected="false" aria-controls="panelCamera">
+        <span aria-hidden="true">📷</span> Use the camera
+      </button>
+    </div>
+
+    <!-- ---------- upload panel (default) ---------- -->
+    <div class="panel-body" id="panelUpload" role="tabpanel" aria-labelledby="tabUpload">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="Choose an image file">
+        <div class="dz-icon" aria-hidden="true">🖼️</div>
+        <p class="dz-title"><strong>Drag &amp; drop</strong> an image here</p>
+        <p class="dz-sub">or click to browse · JPG, PNG, WEBP · up to <span>16 MB</span></p>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+
+      <div class="preview" id="uploadPreview" hidden>
+        <img id="uploadImage" alt="The photo you uploaded">
+        <button class="link-btn" id="clearUpload" type="button">Remove</button>
+      </div>
+    </div>
+
+    <!-- ---------- camera panel ---------- -->
+    <div class="panel-body" id="panelCamera" role="tabpanel" aria-labelledby="tabCamera" hidden>
+      <div class="camera" id="cameraBox">
+        <video id="video" playsinline autoplay muted hidden></video>
+        <img id="snapshot" alt="The photo you captured" hidden>
+        <canvas id="canvas" hidden></canvas>
+
+        <div class="cam-placeholder" id="camPlaceholder">
+          <div class="cam-icon" aria-hidden="true">📷</div>
+          <p>The browser will ask for camera permission the first time.</p>
+        </div>
+
+        <div class="cam-actions">
+          <button class="btn btn-primary" id="startCam" type="button">Start camera</button>
+          <button class="btn btn-primary" id="snapBtn" type="button" hidden>Capture photo</button>
+          <button class="btn btn-ghost" id="retakeBtn" type="button" hidden>Retake</button>
+          <button class="btn btn-ghost" id="stopCam" type="button" hidden>Stop camera</button>
+        </div>
+
+        <p class="cam-hint" id="camHint" hidden></p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= result ================= -->
+  <section class="result-area" id="resultArea">
+
+    <div class="empty" id="emptyState">
+      <span class="empty-icon" aria-hidden="true">🔍</span>
+      <p>Your prediction will appear here.</p>
+    </div>
+
+    <div class="loading" id="loadingState" hidden>
+      <div class="skel skel-emoji"></div>
+      <div class="skel-lines">
+        <div class="skel skel-line w40"></div>
+        <div class="skel skel-line w25"></div>
+        <div class="skel skel-bar"></div>
+        <div class="skel skel-bar"></div>
+        <div class="skel skel-bar"></div>
+      </div>
+    </div>
+
+    <div class="error-card" id="errorState" hidden>
+      <strong>Something went wrong.</strong>
+      <p id="errorText"></p>
+    </div>
+
+    <div class="result-card" id="resultCard" hidden>
+      <div class="result-top">
+        <div class="result-emoji" id="resultEmoji">♻️</div>
+        <div class="result-text">
+          <div class="eyebrow" id="resultEyebrow">Most likely class</div>
+          <h2 id="resultClass">—</h2>
+          <p class="confidence" id="resultConfidence">—</p>
+          <p class="closest" id="resultClosest" hidden></p>
+        </div>
+      </div>
+      <ul class="bars" id="resultBars"></ul>
+      <p class="demo-note" id="demoNote" hidden>
+        Demo mode: these numbers are random. Load the real .keras file to get real predictions.
+      </p>
+    </div>
+
+    <p class="fineprint" id="fineprint" hidden>
+      Confidence is the model's own score for this one image. It says nothing
+      about how accurate the model is overall.<br>
+      The model only knows these 12 waste classes, so anything else still gets
+      forced into one of them.
+    </p>
+  </section>
+
+  <!-- ================= footer ================= -->
+  <footer class="footer">
+    <div class="classes" id="classPills"></div>
+  </footer>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
