@@ -1,5 +1,7 @@
 # Garbage Classifier
 
+**[Open the live demo](https://sandyashraf333.github.io/garbage-classifier-DeepLearningProject/)**
+
 A small web demo that looks at a photo of a piece of waste and says which of
 12 waste classes it belongs to. It runs completely in the browser with
 TensorFlow.js, so there is no server and no photo is uploaded anywhere.
