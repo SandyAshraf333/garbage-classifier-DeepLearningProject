@@ -13,6 +13,7 @@ TensorFlow.js, so there is no server and no photo is uploaded anywhere.
 | `index.html` | The page: header, upload / camera tabs, result card, footer class list |
 | `app.js` | All of the logic: loads the model, resizes the photo, runs the prediction, draws the result |
 | `style.css` | The styling |
+| `garbage_classification.ipynb` | The notebook that trains the three models and compares them: a plain fully connected network, a CNN from scratch, and MobileNetV2 transfer learning |
 | `model/model.json` | The trained model, converted to the TensorFlow.js graph-model format |
 | `model/group1-shard1of3.bin`, `shard2of3.bin`, `shard3of3.bin` | The model weights, split across three files |
 
@@ -20,8 +21,8 @@ TensorFlow.js, so there is no server and no photo is uploaded anywhere.
 
 The model is a MobileNetV2 transfer-learning model trained at 96 x 96 pixels.
 It was trained in a notebook and then converted to TensorFlow.js, which is why
-`app.js` loads it with `tf.loadGraphModel("model/model.json")`. The notebook
-and the earlier Flask version of the app are not part of this repo.
+`app.js` loads it with `tf.loadGraphModel("model/model.json")`. The earlier
+Flask version of the app is not part of this repo.
 
 The model only knows these 12 classes:
 
@@ -32,6 +33,13 @@ The preprocessing that MobileNetV2 expects is built into the exported model, so
 `app.js` feeds it raw 0-255 pixel values. If the model's top class scores below
 0.55, the page says "Not sure" instead of naming a class. That threshold is
 just a UI choice, not a measure of how accurate the model is.
+
+## The notebook
+
+`garbage_classification.ipynb` trains and compares three models on the same
+data: a plain fully connected network, a CNN from scratch, and MobileNetV2
+transfer learning. It runs on a laptop CPU for a quick trial (`QUICK_RUN =
+True`) or on Google Colab for the full run.
 
 ## Using the demo
 
